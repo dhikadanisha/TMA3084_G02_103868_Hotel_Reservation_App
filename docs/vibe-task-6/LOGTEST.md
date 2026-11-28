@@ -1,6 +1,6 @@
 # LOGTEST
 
-Rows 1 to 9 are real runs from my project. Rows 10 onward are for Vibe Coding Task 6 and are filled in as I run it. Replace each [..] with what the terminal or GitHub really showed.
+Rows 1 to 11 are real runs from my project. Rows 12 onward are for Vibe Coding Task 6 and are filled in as I run it. Replace each [..] with what the terminal or GitHub really showed.
 
 | No | Command | Result | Action |
 | --- | --- | --- | --- |
@@ -13,7 +13,9 @@ Rows 1 to 9 are real runs from my project. Rows 10 onward are for Vibe Coding Ta
 | 7 | CI run #4 "Pin Flutter version in CI" | Failed: workflow file could not be read, no jobs ran | Replaced ci.yml with the corrected file |
 | 8 | CI run on GitHub for commit e173a88 (Save AI draft for Vibe Coding Task 6) | Passed (green tick) | None |
 | 9 | flutter test test/ai_draft_test.dart (AI draft, before edit) | Failed to load, 0 tests ran: "Couldn't resolve the package 'your_app'", then "Method not found: BookingFormPage" and "Undefined name 'BookingFormPage'" | Changed the import to package:hotel_reservation_app/booking_form_page.dart |
-| 10 | flutter test test/ai_draft_test.dart (after the import fix) | [Fill in: how many passed and failed, and the first failing line] | [Fill in: what I fixed] |
-| 11 | flutter test test/ai_draft_test.dart (after all fixes) | [Fill in: for example "5 passed"] | [Fill in: saved the fixed copy to docs and deleted the temporary test file] |
-| 12 | flutter test --coverage | [Fill in: N passed, coverage written] | [Fill in: coverage % and the 60% check] |
-| 13 | CI run on GitHub after the final push | [Fill in: green or red] | [Fill in] |
+| 10 | CI run on GitHub with ai_draft_test.dart pushed into test/ | Failed: 55 tests passed, 4 failed (draft AC2, AC3, AC4, AC5) | Ran the draft locally to see the real error |
+| 11 | flutter test test/ai_draft_test.dart (after the import fix) | 1 passed (AC1), 4 failed (AC2 to AC5): "Found 0 widgets with key checkInField" in fillForm | Replacing the guessed keys with checkInButton, checkOutButton, emailField and the checkbox finder (see LOGAI row 22) |
+| 12 | flutter test test/ai_draft_test.dart (after all fixes) | [Fill in: for example "5 passed"] | [Fill in: saved the fixed copy to docs and deleted the temporary test file] |
+| 13 | flutter analyze | [Fill in: for example "No issues found"] | [Fill in] |
+| 14 | flutter test --coverage | [Fill in: N passed, coverage written] | [Fill in: coverage % and the 60% check] |
+| 15 | CI run on GitHub after the final push | [Fill in: green or red] | [Fill in] |

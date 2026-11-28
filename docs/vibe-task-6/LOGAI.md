@@ -1,6 +1,6 @@
 # LOGAI
 
-AI tool used: Claude (Anthropic), chat on claude.ai. Rows 1 to 16 are taken from my real chat history with Claude. Rows 17 to 20 are for Vibe Coding Task 6. Text in [brackets] must be replaced with what really happened before I submit.
+AI tool used: Claude (Anthropic), chat on claude.ai. Rows 1 to 16 are taken from my real chat history with Claude. Rows 17 to 23 are for Vibe Coding Task 6. Text in [brackets] must be replaced with what really happened before I submit.
 
 | No | Prompt | What the AI gave | What I changed |
 | --- | --- | --- | --- |
@@ -20,7 +20,10 @@ AI tool used: Claude (Anthropic), chat on claude.ai. Rows 1 to 16 are taken from
 | 14 | Show an error pop-up with my own messages, then remove the small red messages under the fields | A pop-up listing every error, the new messages, and updated tests | Copied the files and ran the tests |
 | 15 | Why is the CI run red on Analyze? (log pasted) | GitHub used Flutter 3.50.1 with deprecation hints, so pin the Flutter version | Added flutter-version: 3.47.6 to ci.yml |
 | 16 | Why does the CI run still show red? (screenshot) | The workflow file could not be read, so I should replace the whole ci.yml | Replaced ci.yml with the corrected file and pushed |
-| 17 | Part 4, Vibe Coding Task 6: guide me through REQ-112 with AC1 to AC5 | requirement.md (REQ-112 with AC1 to AC5) and ai_prompt.txt in the lecturer's format, adapted to my app (Search button, error pop-up) | Saved both in docs/vibe-task-6 and pushed them. [Say if you changed any AC wording] |
+| 17 | Part 4, Vibe Coding Task 6: guide me through REQ-112 with AC1 to AC5 | requirement.md (REQ-112 with AC1 to AC5) and ai_prompt.txt in the lecturer's format, adapted to my app (Search button, error pop-up) | Saved both in docs/vibe-task-6 and pushed them. [Delete this note if you did not change any AC wording] |
 | 18 | The exact prompt in ai_prompt.txt, sent to Claude.ai | Test code with five tests named AC1 to AC5, helper functions for the date picker and form filling, and an "ASSUMPTIONS" block with guessed widget keys. It kept the placeholder import `package:your_app/...`, used `findsWidgets` in several checks, and tapped a policy key `policyCheckbox` | Saved the reply unedited as ai_draft_booking_form_test.txt before any change, then pasted the code into test/ai_draft_test.dart |
-| 19 | I pasted the failed flutter test output and asked what it means | The compile errors came from the placeholder package name `your_app`; the other two errors followed from it | [Changed the import to package:hotel_reservation_app/booking_form_page.dart. Confirm, then add the next fixes] |
-| 20 | [Any other prompt you send while fixing the draft] | [Fill in] | [Fill in] |
+| 19 | I pasted the failed flutter test output and asked what it means | The compile errors came from the placeholder package name `your_app`; the other two errors followed from it | Changed the import to package:hotel_reservation_app/booking_form_page.dart |
+| 20 | I pasted the red CI log from GitHub (55 tests passed, 4 failed) | The 4 failures came from ai_draft_test.dart, which CI runs because it is in test/. The draft guessed keys the app does not have (checkInField, checkOutField, gmailField, policyCheckbox). It advised running the draft locally first | Ran the draft locally to see the real error (LOGTEST row 11) |
+| 21 | I pasted the local flutter test output for ai_draft_test.dart (1 passed, 4 failed) | Confirmed all four failures had one cause: "Found 0 widgets with key checkInField". It listed the real keys (checkInButton, checkOutButton, emailField) and the checkbox finder to use | Asked Claude to make the changes (next row) |
+| 22 | I pasted my AI draft test and asked Claude to change it for me | The fixed ai_draft_test.dart with real keys, exact message checks, and a simpler date helper, plus a table of 8 changes | I pasted it into test/ai_draft_test.dart, ran it, and [write the real result, for example "all 5 tests passed"] |
+| 23 | I pasted LOGAI and LOGTEST and asked Claude to fix them | Corrected versions of both logs, filled in with the results I really had, with [brackets] left for runs I had not done yet | Copied them into docs/vibe-task-6 and [replaced the remaining brackets after my runs] |
