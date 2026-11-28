@@ -1,0 +1,177 @@
+Claude.ai, Date: 28 November 2026
+
+// REQ-112: a guest can search for and reserve a room only after entering
+// valid details. One widget test per acceptance criterion (AC1-AC5).
+//
+// ASSUMPTIONS - adjust the block below to match booking_form_page.dart.
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+// TODO: replace `your_app` with the package name from pubspec.yaml.
+import 'package:your_app/booking_form_page.dart';
+
+// ---- Finders (change these if your widgets use other keys/labels) ----------
+final locationField = find.byKey(const Key('locationField'));
+final checkInField = find.byKey(const Key('checkInField'));
+final checkOutField = find.byKey(const Key('checkOutField'));
+final nameField = find.byKey(const Key('nameField'));
+final phoneField = find.byKey(const Key('phoneField'));
+final ageField = find.byKey(const Key('ageField'));
+final gmailField = find.byKey(const Key('gmailField'));
+final policyCheckbox = find.byKey(const Key('policyCheckbox'));
+final searchButton = find.text('Search');
+final errorDialog = find.byType(AlertDialog);
+final dialogCloseButton = find.descendant(
+  of: find.byType(AlertDialog),
+  matching: find.byType(TextButton),
+);
+final chooseRoomTitle = find.text('Choose Your Room');
+
+// ---- Helpers ---------------------------------------------------------------
+Future<void> openForm(WidgetTester tester) async {
+  // Tall surface so every field is visible without scrolling.
+  tester.view.physicalSize = const Size(1200, 3000);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+
+  await tester.pumpWidget(MaterialApp(home: BookingFormPage()));
+  await tester.pumpAndSettle();
+}
+
+/// Opens the date picker on [field] and confirms [daysFromToday] from now.
+Future<void> pickDate(
+  WidgetTester tester,
+  Finder field,
+  int daysFromToday,
+) async {
+  await tester.tap(field);
+  await tester.pumpAndSettle();
+  final day = DateTime.now().add(Duration(days: daysFromToday)).day;
+  // Note: assumes the target day is in the month the picker opens on.
+  await tester.tap(find.text('$day').last);
+  await tester.tap(find.text('OK'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> fillValidForm(
+  WidgetTester tester, {
+  String name = 'Alice',
+  String phone = '0123456789',
+}) async {
+  await tester.enterText(locationField, 'Kuching');
+  await pickDate(tester, checkInField, 1);
+  await pickDate(tester, checkOutField, 2);
+  await tester.enterText(nameField, name);
+  await tester.enterText(phoneField, phone);
+  await tester.enterText(ageField, '25');
+  await tester.enterText(gmailField, 'alice@gmail.com');
+  await tester.tap(policyCheckbox);
+  await tester.pumpAndSettle();
+}
+
+Future<void> tapSearch(WidgetTester tester) async {
+  await tester.tap(searchButton);
+  await tester.pumpAndSettle();
+}
+
+/// True if the dialog text mentions [keyword] (case-insensitive).
+Finder dialogMentions(String keyword) => find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is Text &&
+            (w.data ?? w.textSpan?.toPlainText() ?? '')
+                .toLowerCase()
+                .contains(keyword.toLowerCase()),
+        description: 'Text containing "$keyword"',
+      ),
+    );
+
+// ---- Tests -----------------------------------------------------------------
+void main() {
+  testWidgets(
+    'AC1: tapping Search with every field empty lists all errors in a pop-up',
+    (tester) async {
+      await openForm(tester);
+
+      await tapSearch(tester);
+
+      expect(errorDialog, findsOneWidget);
+      for (final field in [
+        'location',
+        'check-in',
+        'check-out',
+        'name',
+        'phone',
+        'age',
+        'gmail',
+        'policy',
+      ]) {
+        expect(dialogMentions(field), findsWidgets,
+            reason: 'pop-up should list an error for $field');
+      }
+      expect(chooseRoomTitle, findsNothing);
+    },
+  );
+
+  testWidgets(
+    'AC2: phone with fewer than 10 digits shows the 10-or-11-digits message',
+    (tester) async {
+      await openForm(tester);
+      await fillValidForm(tester, phone: '12345');
+
+      await tapSearch(tester);
+
+      expect(find.text('Use 10 or 11 digits, numbers only'), findsWidgets);
+      expect(chooseRoomTitle, findsNothing);
+    },
+  );
+
+  testWidgets(
+    'AC3: name with fewer than 3 characters shows the minimum-length message',
+    (tester) async {
+      await openForm(tester);
+      await fillValidForm(tester, name: 'Al');
+
+      await tapSearch(tester);
+
+      expect(find.text('Name must have at least 3 characters'), findsWidgets);
+      expect(chooseRoomTitle, findsNothing);
+    },
+  );
+
+  testWidgets(
+    'AC4: valid details and accepted policy open the Choose Your Room screen',
+    (tester) async {
+      await openForm(tester);
+      await fillValidForm(tester);
+
+      await tapSearch(tester);
+
+      expect(errorDialog, findsNothing);
+      expect(chooseRoomTitle, findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'AC5: after closing the pop-up and entering a valid name, '
+    '"Please enter your name" no longer appears',
+    (tester) async {
+      await openForm(tester);
+
+      // Given: the pop-up listed "Please enter your name" and was closed.
+      await tapSearch(tester);
+      expect(find.text('Please enter your name'), findsWidgets);
+      await tester.tap(dialogCloseButton.first);
+      await tester.pumpAndSettle();
+      expect(errorDialog, findsNothing);
+
+      // When: the guest types a valid name and taps Search again.
+      await tester.enterText(nameField, 'Alice');
+      await tapSearch(tester);
+
+      // Then: the name error is gone (other errors may still be listed).
+      expect(find.text('Please enter your name'), findsNothing);
+    },
+  );
+}
