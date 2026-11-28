@@ -1,31 +1,41 @@
 // REQ-112: a guest can search for and reserve a room only after entering
 // valid details. One widget test per acceptance criterion (AC1-AC5).
 //
-// >>> ADAPT THE "ASSUMPTIONS" BLOCK BELOW TO YOUR REAL WIDGET <<<
+// AI draft fixed by hand to match the real BookingFormPage.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-// TODO: replace `your_app` with the name in pubspec.yaml.
 import 'package:hotel_reservation_app/booking_form_page.dart';
 
 // ---------------------------------------------------------------------------
-// ASSUMPTIONS (change to match BookingFormPage)
+// Keys and messages used by BookingFormPage
 // ---------------------------------------------------------------------------
-const kLocation = Key('locationField'); // TextFormField
-const kCheckIn = Key('checkInField'); // tap opens showDatePicker
-const kCheckOut = Key('checkOutField'); // tap opens showDatePicker
+const kLocation = Key('locationField');
+const kCheckIn = Key('checkInButton'); // tap opens showDatePicker
+const kCheckOut = Key('checkOutButton'); // tap opens showDatePicker
 const kName = Key('nameField');
 const kPhone = Key('phoneField');
 const kAge = Key('ageField');
-const kGmail = Key('gmailField');
-const kPolicy = Key('policyCheckbox'); // Checkbox / CheckboxListTile
+const kGmail = Key('emailField');
 const kSearch = Key('searchButton');
 
 const kDialogCloseLabel = 'OK'; // button that closes the error pop-up
+const kPopupTitle = 'Please fix the following';
 const kNextScreenTitle = 'Choose Your Room';
 const kNameMissingMsg = 'Please enter your name';
 const kPhoneMsg = 'Use 10 or 11 digits, numbers only';
 const kNameShortMsg = 'Name must have at least 3 characters';
+
+// Every message AC1 expects in the pop-up when the form is empty.
+const kEmptyFormMessages = [
+  'Please enter a location',
+  'Choose a check-in date',
+  'Choose a check-out date',
+  'Please enter your name',
+  'Please enter your phone number',
+  'Please enter your age',
+  'Please enter your gmail',
+  'Please accept the hotel policy',
+];
 // ---------------------------------------------------------------------------
 
 Future<void> pumpForm(WidgetTester tester) async {
@@ -35,45 +45,34 @@ Future<void> pumpForm(WidgetTester tester) async {
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
-  await tester.pumpWidget(MaterialApp(home: BookingFormPage()));
+  await tester.pumpWidget(const MaterialApp(home: BookingFormPage()));
   await tester.pumpAndSettle();
 }
 
-/// Opens the date picker on [field] and picks [date] (must be in the current
-/// or next month relative to today), then confirms.
-Future<void> pickDate(WidgetTester tester, Key field, DateTime date) async {
+/// Opens the date picker on [field] and accepts the date it suggests.
+/// (Check-in suggests today, check-out suggests the day after check-in.)
+Future<void> pickDate(WidgetTester tester, Key field) async {
   await tester.tap(find.byKey(field));
-  await tester.pumpAndSettle();
-
-  final now = DateTime.now();
-  if (date.month != now.month) {
-    await tester.tap(find.byIcon(Icons.chevron_right));
-    await tester.pumpAndSettle();
-  }
-  await tester.tap(find.text('${date.day}').last);
   await tester.pumpAndSettle();
   await tester.tap(find.text('OK'));
   await tester.pumpAndSettle();
 }
 
-/// Fills the whole form with valid data; individual fields can be overridden
-/// or skipped (pass null to leave a text field empty).
+/// Fills the whole form with valid data; the name and phone can be
+/// overridden, or skipped by passing null to leave that field empty.
 Future<void> fillForm(
   WidgetTester tester, {
   String? name = 'Alice',
   String? phone = '0123456789',
 }) async {
-  final today = DateTime.now();
-  final tomorrow = today.add(const Duration(days: 1));
-
   await tester.enterText(find.byKey(kLocation), 'Kuching');
-  await pickDate(tester, kCheckIn, today);
-  await pickDate(tester, kCheckOut, tomorrow);
+  await pickDate(tester, kCheckIn);
+  await pickDate(tester, kCheckOut);
   if (name != null) await tester.enterText(find.byKey(kName), name);
   if (phone != null) await tester.enterText(find.byKey(kPhone), phone);
   await tester.enterText(find.byKey(kAge), '25');
   await tester.enterText(find.byKey(kGmail), 'alice@gmail.com');
-  await tester.tap(find.byKey(kPolicy));
+  await tester.tap(find.byType(CheckboxListTile));
   await tester.pumpAndSettle();
 }
 
@@ -82,15 +81,10 @@ Future<void> tapSearch(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// True if some Text inside the open dialog mentions [keyword]
-/// (case-insensitive), so it works for one combined message or one per line.
-Finder dialogMentions(String keyword) => find.descendant(
+/// Finds [message] inside the open error pop-up only.
+Finder inPopup(String message) => find.descendant(
       of: find.byType(AlertDialog),
-      matching: find.byWidgetPredicate((w) =>
-          w is Text &&
-          (w.data ?? w.textSpan?.toPlainText() ?? '')
-              .toLowerCase()
-              .contains(keyword.toLowerCase())),
+      matching: find.text(message),
     );
 
 void main() {
@@ -101,19 +95,10 @@ void main() {
 
     await tapSearch(tester);
 
-    expect(find.byType(AlertDialog), findsOneWidget);
-    for (final keyword in [
-      'location',
-      'check-in',
-      'check-out',
-      'name',
-      'phone',
-      'age',
-      'gmail',
-      'policy',
-    ]) {
-      expect(dialogMentions(keyword), findsWidgets,
-          reason: 'pop-up should list an error for "$keyword"');
+    expect(find.text(kPopupTitle), findsOneWidget);
+    for (final message in kEmptyFormMessages) {
+      expect(inPopup(message), findsOneWidget,
+          reason: 'pop-up should list "$message"');
     }
   });
 
@@ -125,7 +110,7 @@ void main() {
 
     await tapSearch(tester);
 
-    expect(find.textContaining(kPhoneMsg), findsWidgets);
+    expect(inPopup(kPhoneMsg), findsOneWidget);
     expect(find.text(kNextScreenTitle), findsNothing);
   });
 
@@ -137,7 +122,7 @@ void main() {
 
     await tapSearch(tester);
 
-    expect(find.textContaining(kNameShortMsg), findsWidgets);
+    expect(inPopup(kNameShortMsg), findsOneWidget);
     expect(find.text(kNextScreenTitle), findsNothing);
   });
 
@@ -149,7 +134,7 @@ void main() {
     await tapSearch(tester);
 
     expect(find.text(kNextScreenTitle), findsOneWidget);
-    expect(find.byType(BookingFormPage), findsNothing);
+    expect(find.text(kPopupTitle), findsNothing);
   });
 
   testWidgets(
@@ -159,7 +144,7 @@ void main() {
     await fillForm(tester, name: null); // everything valid except name
 
     await tapSearch(tester);
-    expect(find.textContaining(kNameMissingMsg), findsWidgets);
+    expect(inPopup(kNameMissingMsg), findsOneWidget);
 
     await tester.tap(find.text(kDialogCloseLabel));
     await tester.pumpAndSettle();
@@ -167,6 +152,7 @@ void main() {
     await tester.enterText(find.byKey(kName), 'Alice');
     await tapSearch(tester);
 
-    expect(find.textContaining(kNameMissingMsg), findsNothing);
+    expect(find.text(kNameMissingMsg), findsNothing);
+    expect(find.text(kPopupTitle), findsNothing);
   });
 }
