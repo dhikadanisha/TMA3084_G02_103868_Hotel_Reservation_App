@@ -17,11 +17,14 @@ String? validatePhone(String? value) {
   return null;
 }
 
+/// Only Gmail addresses are accepted, e.g. ali@gmail.com
 String? validateEmail(String? value) {
   final email = value?.trim() ?? '';
-  if (email.isEmpty) return 'Please enter your email';
-  final pattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-  if (!pattern.hasMatch(email)) return 'Enter a valid email address';
+  if (email.isEmpty) return 'Please enter your gmail';
+  final pattern = RegExp(r'^[a-z0-9._%+\-]+@gmail\.com$', caseSensitive: false);
+  if (!pattern.hasMatch(email)) {
+    return 'Please enter the correct format of gmail';
+  }
   return null;
 }
 
@@ -49,20 +52,12 @@ String? validateAgreement(bool accepted) {
   return null;
 }
 
-/// Whole years between [birthDate] and [today].
-int ageFromBirthDate(DateTime birthDate, DateTime today) {
-  var age = today.year - birthDate.year;
-  final hadBirthdayThisYear = today.month > birthDate.month ||
-      (today.month == birthDate.month && today.day >= birthDate.day);
-  if (!hadBirthdayThisYear) age--;
-  return age;
-}
-
-/// The guest must have chosen a date of birth and be at least 18.
-/// [today] can be passed in so tests do not depend on the real clock.
-String? validateAge(DateTime? birthDate, {DateTime? today}) {
-  if (birthDate == null) return 'Choose your date of birth';
-  final age = ageFromBirthDate(birthDate, today ?? DateTime.now());
-  if (age < 18) return 'Guest must be at least 18 years old';
+/// The guest types their age. 18 or older is accepted, up to 120.
+String? validateAge(String? value) {
+  final text = value?.trim() ?? '';
+  if (text.isEmpty) return 'Please enter your age';
+  final age = int.tryParse(text);
+  if (age == null || age < 18) return 'Age must be above 18';
+  if (age > 120) return 'Enter a valid age';
   return null;
 }

@@ -13,7 +13,6 @@ class RoomListPage extends StatefulWidget {
     required this.childCount,
     required this.minPrice,
     required this.maxPrice,
-    required this.sortBy,
   });
 
   final String location;
@@ -24,23 +23,33 @@ class RoomListPage extends StatefulWidget {
   final int childCount;
   final int minPrice;
   final int maxPrice;
-  final SortOption sortBy;
 
   @override
   State<RoomListPage> createState() => _RoomListPageState();
 }
 
 class _RoomListPageState extends State<RoomListPage> {
-  late final List<RoomType> _rooms;
+  SortOption _sortBy = SortOption.bestMatch;
+  late List<RoomType> _rooms;
+
+  List<RoomType> _buildRooms() => buildRooms(
+        minPrice: widget.minPrice,
+        maxPrice: widget.maxPrice,
+        sortBy: _sortBy,
+      );
 
   @override
   void initState() {
     super.initState();
-    _rooms = buildRooms(
-      minPrice: widget.minPrice,
-      maxPrice: widget.maxPrice,
-      sortBy: widget.sortBy,
-    );
+    _rooms = _buildRooms();
+  }
+
+  // Sorting again rebuilds the list, so the first result starts open.
+  void _changeSort(SortOption option) {
+    setState(() {
+      _sortBy = option;
+      _rooms = _buildRooms();
+    });
   }
 
   Future<void> _reserve(RoomType room) async {
@@ -72,6 +81,42 @@ class _RoomListPageState extends State<RoomListPage> {
     );
   }
 
+  Widget _sortCell(SortOption option) {
+    final selected = option == _sortBy;
+    final scheme = Theme.of(context).colorScheme;
+    return InkWell(
+      key: Key('sort_${option.name}'),
+      onTap: () => _changeSort(option),
+      child: Container(
+        color: selected ? scheme.primaryContainer : null,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        child: Row(
+          children: [
+            Icon(
+              selected
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_unchecked,
+              size: 18,
+            ),
+            const SizedBox(width: 8),
+            Expanded(child: Text(option.label)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sortTable() {
+    const options = SortOption.values;
+    return Table(
+      border: TableBorder.all(color: Theme.of(context).colorScheme.outline),
+      children: [
+        for (var i = 0; i < options.length; i += 2)
+          TableRow(children: [_sortCell(options[i]), _sortCell(options[i + 1])]),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -94,10 +139,11 @@ class _RoomListPageState extends State<RoomListPage> {
                     widget.adultCount,
                     widget.childCount,
                   )),
-                  Text(
-                    'RM${widget.minPrice} - RM${widget.maxPrice}'
-                    '  |  Sorted by ${widget.sortBy.label}',
-                  ),
+                  Text('Price: RM${widget.minPrice} - RM${widget.maxPrice}'),
+                  const SizedBox(height: 16),
+                  Text('Sort by:', style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 8),
+                  _sortTable(),
                 ],
               ),
             ),

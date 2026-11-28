@@ -3,11 +3,8 @@ import 'package:hotel_reservation_app/validators.dart';
 
 void main() {
   group('validateName', () {
-    test('rejects null', () {
+    test('rejects null, empty and blank', () {
       expect(validateName(null), 'Please enter your name');
-    });
-
-    test('rejects an empty or blank name', () {
       expect(validateName(''), 'Please enter your name');
       expect(validateName('   '), 'Please enter your name');
     });
@@ -23,34 +20,41 @@ void main() {
   });
 
   group('validateEmail', () {
+    const wrongFormat = 'Please enter the correct format of gmail';
+
     test('rejects null and empty', () {
-      expect(validateEmail(null), 'Please enter your email');
-      expect(validateEmail(''), 'Please enter your email');
+      expect(validateEmail(null), 'Please enter your gmail');
+      expect(validateEmail(''), 'Please enter your gmail');
     });
 
-    test('rejects an address without a domain', () {
-      expect(validateEmail('ali@'), 'Enter a valid email address');
-      expect(validateEmail('ali.mail.com'), 'Enter a valid email address');
+    test('rejects an address that is not a Gmail address', () {
+      expect(validateEmail('ali@'), wrongFormat);
+      expect(validateEmail('ali.gmail.com'), wrongFormat);
+      expect(validateEmail('ali@mail.com'), wrongFormat);
+      expect(validateEmail('@gmail.com'), wrongFormat);
     });
 
-    test('accepts a valid address', () {
-      expect(validateEmail('ali@mail.com'), isNull);
+    test('accepts a Gmail address', () {
+      expect(validateEmail('ali@gmail.com'), isNull);
+      expect(validateEmail('  Ali.Hassan99@Gmail.com '), isNull);
     });
   });
 
   group('validatePhone', () {
+    const wrongFormat = 'Use 10 or 11 digits, numbers only';
+
     test('rejects null and empty', () {
       expect(validatePhone(null), 'Please enter your phone number');
       expect(validatePhone('  '), 'Please enter your phone number');
     });
 
     test('rejects fewer than 10 digits', () {
-      expect(validatePhone('012345678'), 'Use 10 or 11 digits, numbers only');
+      expect(validatePhone('012345678'), wrongFormat);
     });
 
     test('rejects letters, dashes and more than 11 digits', () {
-      expect(validatePhone('012-3456789'), 'Use 10 or 11 digits, numbers only');
-      expect(validatePhone('012345678901'), 'Use 10 or 11 digits, numbers only');
+      expect(validatePhone('012-3456789'), wrongFormat);
+      expect(validatePhone('012345678901'), wrongFormat);
     });
 
     test('accepts 10 or 11 digits', () {
@@ -113,34 +117,32 @@ void main() {
     });
   });
 
-  group('ageFromBirthDate', () {
-    final today = DateTime(2026, 11, 27);
-
-    test('birthday not reached yet this year', () {
-      expect(ageFromBirthDate(DateTime(2000, 12, 1), today), 25);
-    });
-
-    test('birthday is today or already passed', () {
-      expect(ageFromBirthDate(DateTime(2000, 11, 27), today), 26);
-      expect(ageFromBirthDate(DateTime(2000, 1, 5), today), 26);
-    });
-  });
-
   group('validateAge', () {
-    final today = DateTime(2026, 11, 27);
+    const tooYoung = 'Age must be above 18';
 
-    test('rejects no date of birth', () {
-      expect(validateAge(null, today: today), 'Choose your date of birth');
+    test('rejects null and empty', () {
+      expect(validateAge(null), 'Please enter your age');
+      expect(validateAge('  '), 'Please enter your age');
+    });
+
+    test('rejects text that is not a whole number', () {
+      expect(validateAge('abc'), tooYoung);
+      expect(validateAge('2.5'), tooYoung);
     });
 
     test('rejects a guest under 18', () {
-      expect(validateAge(DateTime(2008, 11, 28), today: today),
-          'Guest must be at least 18 years old');
+      expect(validateAge('17'), tooYoung);
+      expect(validateAge('0'), tooYoung);
     });
 
-    test('accepts a guest who is exactly 18 or older', () {
-      expect(validateAge(DateTime(2008, 11, 27), today: today), isNull);
-      expect(validateAge(DateTime(1990, 6, 15), today: today), isNull);
+    test('rejects an age above 120', () {
+      expect(validateAge('121'), 'Enter a valid age');
+    });
+
+    test('accepts 18 up to 120', () {
+      expect(validateAge('18'), isNull);
+      expect(validateAge(' 25 '), isNull);
+      expect(validateAge('120'), isNull);
     });
   });
 }

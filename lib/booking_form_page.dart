@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'room_list_page.dart';
 import 'room_type.dart';
@@ -21,7 +22,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
 
   DateTime? _checkIn;
   DateTime? _checkOut;
-  DateTime? _birthDate;
   int _rooms = 1;
   int _adults = 2;
   int _children = 0;
@@ -29,11 +29,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
     kMinRoomPrice.toDouble(),
     kMaxRoomPrice.toDouble(),
   );
-  SortOption _sortBy = SortOption.bestMatch;
   bool _accepted = false;
-  String? _checkInError;
-  String? _checkOutError;
-  String? _policyError;
 
   @override
   void dispose() {
@@ -71,7 +67,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
     if (!mounted || picked == null) return;
     setState(() {
       _checkIn = picked;
-      _checkInError = null;
       // A check-out on or before the new check-in is no longer valid.
       if (_checkOut != null && !_checkOut!.isAfter(picked)) {
         _checkOut = null;
@@ -91,24 +86,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
     if (!mounted || picked == null) return;
     setState(() {
       _checkOut = picked;
-      _checkOutError = null;
-    });
-  }
-
-  Future<void> _pickBirthDate() async {
-    final today = _today();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate:
-          _birthDate ?? DateTime(today.year - 25, today.month, today.day),
-      firstDate: DateTime(today.year - 100),
-      lastDate: today,
-      helpText: 'Select date of birth',
-    );
-    if (!mounted || picked == null) return;
-    setState(() {
-      _birthDate = picked;
-      _ageController.text = ageFromBirthDate(picked, today).toString();
     });
   }
 
@@ -184,20 +161,57 @@ class _BookingFormPageState extends State<BookingFormPage> {
 
   // ---------- submit ----------
 
+  // Pop-up listing every problem in the form.
+  void _showErrorDialog(List<String> errors) {
+    showDialog<void>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          icon: const Icon(Icons.error_outline),
+          title: const Text('Please fix the following'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final message in errors)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('\u2022  '),
+                      Expanded(child: Text(message)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('OK'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   void _submit() {
-    final formIsValid = _formKey.currentState!.validate();
-    final checkInError = validateCheckIn(_checkIn);
-    final checkOutError = validateCheckOut(_checkIn, _checkOut);
-    final policyError = validateAgreement(_accepted);
-    setState(() {
-      _checkInError = checkInError;
-      _checkOutError = checkOutError;
-      _policyError = policyError;
-    });
-    if (!formIsValid ||
-        checkInError != null ||
-        checkOutError != null ||
-        policyError != null) {
+    // Same order as the screen, top to bottom.
+    final errors = <String?>[
+      validateLocation(_locationController.text),
+      validateCheckIn(_checkIn),
+      validateCheckOut(_checkIn, _checkOut),
+      validateName(_nameController.text),
+      validatePhone(_phoneController.text),
+      validateAge(_ageController.text),
+      validateEmail(_emailController.text),
+      validateAgreement(_accepted),
+    ].whereType<String>().toList();
+
+    if (errors.isNotEmpty) {
+      _showErrorDialog(errors);
       return;
     }
 
@@ -217,7 +231,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
           childCount: _children,
           minPrice: _price.start.round(),
           maxPrice: _price.end.round(),
-          sortBy: _sortBy,
         ),
       ),
     );
@@ -250,8 +263,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
     required String label,
     required DateTime? value,
     required VoidCallback onPressed,
-    required String? error,
-    required TextStyle errorStyle,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -270,47 +281,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
             label: Text(value == null ? 'Date' : _format(value)),
           ),
         ),
-        if (error != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 6, left: 12),
-            child: Text(error, style: errorStyle),
-          ),
-      ],
-    );
-  }
-
-  Widget _sortCell(SortOption option) {
-    final selected = option == _sortBy;
-    final scheme = Theme.of(context).colorScheme;
-    return InkWell(
-      key: Key('sort_${option.name}'),
-      onTap: () => setState(() => _sortBy = option),
-      child: Container(
-        color: selected ? scheme.primaryContainer : null,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-        child: Row(
-          children: [
-            Icon(
-              selected
-                  ? Icons.radio_button_checked
-                  : Icons.radio_button_unchecked,
-              size: 18,
-            ),
-            const SizedBox(width: 8),
-            Expanded(child: Text(option.label)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _sortTable() {
-    const options = SortOption.values;
-    return Table(
-      border: TableBorder.all(color: Theme.of(context).colorScheme.outline),
-      children: [
-        for (var i = 0; i < options.length; i += 2)
-          TableRow(children: [_sortCell(options[i]), _sortCell(options[i + 1])]),
       ],
     );
   }
@@ -320,7 +290,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final errorStyle = TextStyle(color: theme.colorScheme.error, fontSize: 12);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Book your stay')),
@@ -328,7 +297,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
         padding: const EdgeInsets.all(16),
         child: Form(
           key: _formKey,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -337,7 +305,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
                 key: const Key('locationField'),
                 controller: _locationController,
                 decoration: _decoration('Location', icon: Icons.search),
-                validator: validateLocation,
               ),
               const SizedBox(height: 16),
 
@@ -351,8 +318,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
                       label: 'From',
                       value: _checkIn,
                       onPressed: _pickCheckIn,
-                      error: _checkInError,
-                      errorStyle: errorStyle,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -362,8 +327,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
                       label: 'To',
                       value: _checkOut,
                       onPressed: _pickCheckOut,
-                      error: _checkOutError,
-                      errorStyle: errorStyle,
                     ),
                   ),
                 ],
@@ -396,12 +359,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
                 onChanged: (RangeValues values) =>
                     setState(() => _price = values),
               ),
-              const SizedBox(height: 16),
-
-              // Sort by
-              Text('Sort by:', style: theme.textTheme.titleMedium),
-              const SizedBox(height: 8),
-              _sortTable(),
               const SizedBox(height: 24),
 
               // Guest Profile
@@ -412,7 +369,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
                 controller: _nameController,
                 keyboardType: TextInputType.name,
                 decoration: _decoration('Name', radius: 8),
-                validator: validateName,
               ),
               const SizedBox(height: 16),
               TextFormField(
@@ -420,21 +376,17 @@ class _BookingFormPageState extends State<BookingFormPage> {
                 controller: _phoneController,
                 keyboardType: TextInputType.phone,
                 decoration: _decoration('Phone number', radius: 8),
-                validator: validatePhone,
               ),
               const SizedBox(height: 16),
               TextFormField(
                 key: const Key('ageField'),
                 controller: _ageController,
-                readOnly: true,
-                onTap: _pickBirthDate,
-                decoration: _decoration(
-                  'Age',
-                  icon: Icons.calendar_month,
-                  hint: 'Tap to choose your date of birth',
-                  radius: 8,
-                ),
-                validator: (_) => validateAge(_birthDate),
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(3),
+                ],
+                decoration: _decoration('Age', radius: 8),
               ),
               const SizedBox(height: 16),
               TextFormField(
@@ -442,7 +394,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
                 decoration: _decoration('Email', radius: 8),
-                validator: validateEmail,
               ),
               const SizedBox(height: 8),
 
@@ -455,15 +406,9 @@ class _BookingFormPageState extends State<BookingFormPage> {
                 onChanged: (bool? value) {
                   setState(() {
                     _accepted = value ?? false;
-                    _policyError = null;
                   });
                 },
               ),
-              if (_policyError != null)
-                Padding(
-                  padding: const EdgeInsets.only(left: 12),
-                  child: Text(_policyError!, style: errorStyle),
-                ),
               const SizedBox(height: 16),
 
               Align(

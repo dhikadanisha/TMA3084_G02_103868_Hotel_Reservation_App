@@ -7,7 +7,6 @@ Future<void> pumpRooms(
   WidgetTester tester, {
   int minPrice = kMinRoomPrice,
   int maxPrice = kMaxRoomPrice,
-  SortOption sortBy = SortOption.bestMatch,
 }) async {
   tester.view.physicalSize = const Size(800, 2400);
   tester.view.devicePixelRatio = 1.0;
@@ -23,7 +22,6 @@ Future<void> pumpRooms(
         childCount: 0,
         minPrice: minPrice,
         maxPrice: maxPrice,
-        sortBy: sortBy,
       ),
     ),
   );
@@ -114,6 +112,38 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Single Room reserved'), findsNothing);
+    });
+
+    testWidgets('tapping a sort option re-orders the rooms', (tester) async {
+      await pumpRooms(tester);
+
+      double top(String name) => tester.getTopLeft(find.text(name)).dy;
+      expect(top('Single Room'), lessThan(top('Royal Suite')));
+
+      await tester.tap(find.byKey(const Key('sort_highestPrice')));
+      await tester.pumpAndSettle();
+
+      expect(top('Royal Suite'), lessThan(top('Single Room')));
+    });
+
+    testWidgets('sorting again opens the new first result', (tester) async {
+      await pumpRooms(tester);
+
+      await tester.tap(find.byKey(const Key('sort_highestPrice')));
+      await tester.pumpAndSettle();
+
+      expect(panels(tester).map((p) => p.isExpanded),
+          [true, false, false, false, false, false]);
+    });
+
+    testWidgets('sorting keeps the price filter', (tester) async {
+      await pumpRooms(tester, minPrice: 200, maxPrice: 300);
+
+      await tester.tap(find.byKey(const Key('sort_lowestPrice')));
+      await tester.pumpAndSettle();
+
+      expect(panels(tester).length, 2);
+      expect(find.text('Single Room'), findsNothing);
     });
 
     testWidgets('shows a message when no room matches', (tester) async {
