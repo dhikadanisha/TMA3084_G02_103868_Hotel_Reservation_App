@@ -43,6 +43,35 @@ class _RoomListPageState extends State<RoomListPage> {
     );
   }
 
+  Future<void> _reserve(RoomType room) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: const Text('Confirm reservation'),
+          content: Text(
+            'Reserve ${room.name} at RM ${room.price} per night?\n'
+            '${widget.checkIn} - ${widget.checkOut}',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Confirm'),
+            ),
+          ],
+        );
+      },
+    );
+    if (!mounted || confirmed != true) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('${room.name} reserved')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -97,12 +126,28 @@ class _RoomListPageState extends State<RoomListPage> {
                         trailing: Text('RM ${room.price}'),
                       );
                     },
-                    body: ListTile(
-                      title: Text(room.description),
-                      subtitle: Text(
-                        '${room.stars} stars | Guest rating ${room.rating}/10'
-                        '${room.limitedOffer ? ' | Limited time offer' : ''}',
-                      ),
+                    body: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ListTile(
+                          title: Text(room.description),
+                          subtitle: Text(
+                            '${room.stars} stars | Guest rating ${room.rating}/10'
+                            '${room.limitedOffer ? ' | Limited time offer' : ''}',
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: FilledButton(
+                              key: Key('reserve_${room.id}'),
+                              onPressed: () => _reserve(room),
+                              child: const Text('Reserve'),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   );
                 }).toList(),

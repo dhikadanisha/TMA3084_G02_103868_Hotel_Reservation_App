@@ -90,6 +90,32 @@ void main() {
       expect(find.text('Single Room'), findsNothing);
     });
 
+    testWidgets('Reserve asks to confirm, then shows a message',
+        (tester) async {
+      await pumpRooms(tester);
+
+      await tester.tap(find.byKey(const Key('reserve_1')));
+      await tester.pumpAndSettle();
+      expect(find.text('Confirm reservation'), findsOneWidget);
+
+      await tester.tap(find.text('Confirm'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Single Room reserved'), findsOneWidget);
+    });
+
+    testWidgets('cancelling the confirmation reserves nothing',
+        (tester) async {
+      await pumpRooms(tester);
+
+      await tester.tap(find.byKey(const Key('reserve_1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Single Room reserved'), findsNothing);
+    });
+
     testWidgets('shows a message when no room matches', (tester) async {
       await pumpRooms(tester, minPrice: 130, maxPrice: 170);
 
