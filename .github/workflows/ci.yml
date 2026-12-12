@@ -1,4 +1,4 @@
-name: CI
+﻿name: CI
 
 on:
   push:
@@ -17,6 +17,9 @@ jobs:
           flutter-version: 3.47.6
           channel: stable
           cache: true
+
+      - name: Create placeholder .env
+        run: echo "MAPTILER_API_KEY=dummy_ci_key" > .env
 
       - name: Install packages
         run: flutter pub get
