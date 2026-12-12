@@ -15,13 +15,13 @@ enum SortOption {
 
 extension SortOptionLabel on SortOption {
   String get label => switch (this) {
-        SortOption.bestMatch => 'Best match',
-        SortOption.stars => 'Stars (5 to 0)',
-        SortOption.lowestPrice => 'Lowest price',
-        SortOption.highestPrice => 'Highest price',
-        SortOption.limitedOffer => 'Limited time offer',
-        SortOption.topRated => 'Top rated by all guests',
-      };
+    SortOption.bestMatch => 'Best match',
+    SortOption.stars => 'Stars (5 to 0)',
+    SortOption.lowestPrice => 'Lowest price',
+    SortOption.highestPrice => 'Highest price',
+    SortOption.limitedOffer => 'Limited time offer',
+    SortOption.topRated => 'Top rated by all guests',
+  };
 }
 
 class RoomType {
@@ -50,65 +50,64 @@ class RoomType {
 
 // A fresh list each time, because isExpanded is mutable.
 List<RoomType> _catalog() => [
-      RoomType(
-        id: 1,
-        name: 'Single Room',
-        icon: Icons.single_bed,
-        description: 'One guest, one single bed, garden view. RM 120 per night.',
-        price: 120,
-        stars: 3,
-        rating: 8.1,
-      ),
-      RoomType(
-        id: 2,
-        name: 'Double Room',
-        icon: Icons.bed,
-        description: 'Two guests, one double bed, city view. RM 180 per night.',
-        price: 180,
-        stars: 3,
-        rating: 8.4,
-      ),
-      RoomType(
-        id: 3,
-        name: 'King Room',
-        icon: Icons.king_bed,
-        description: 'Two guests, one king bed, sea view. RM 240 per night.',
-        price: 240,
-        stars: 4,
-        rating: 8.9,
-        limitedOffer: true,
-      ),
-      RoomType(
-        id: 4,
-        name: 'Family Room',
-        icon: Icons.family_restroom,
-        description: 'Four guests, two beds, living area. RM 260 per night.',
-        price: 260,
-        stars: 4,
-        rating: 8.6,
-      ),
-      RoomType(
-        id: 5,
-        name: 'Deluxe Suite',
-        icon: Icons.hotel,
-        description:
-            'Three guests, one king bed, lounge and balcony. RM 380 per night.',
-        price: 380,
-        stars: 5,
-        rating: 9.3,
-      ),
-      RoomType(
-        id: 6,
-        name: 'Royal Suite',
-        icon: Icons.apartment,
-        description:
-            'Four guests, two bedrooms, private pool. RM 470 per night.',
-        price: 470,
-        stars: 5,
-        rating: 9.6,
-        limitedOffer: true,
-      ),
-    ];
+  RoomType(
+    id: 1,
+    name: 'Single Room',
+    icon: Icons.single_bed,
+    description: 'One guest, one single bed, garden view. RM 120 per night.',
+    price: 120,
+    stars: 3,
+    rating: 8.1,
+  ),
+  RoomType(
+    id: 2,
+    name: 'Double Room',
+    icon: Icons.bed,
+    description: 'Two guests, one double bed, city view. RM 180 per night.',
+    price: 180,
+    stars: 3,
+    rating: 8.4,
+  ),
+  RoomType(
+    id: 3,
+    name: 'King Room',
+    icon: Icons.king_bed,
+    description: 'Two guests, one king bed, sea view. RM 240 per night.',
+    price: 240,
+    stars: 4,
+    rating: 8.9,
+    limitedOffer: true,
+  ),
+  RoomType(
+    id: 4,
+    name: 'Family Room',
+    icon: Icons.family_restroom,
+    description: 'Four guests, two beds, living area. RM 260 per night.',
+    price: 260,
+    stars: 4,
+    rating: 8.6,
+  ),
+  RoomType(
+    id: 5,
+    name: 'Deluxe Suite',
+    icon: Icons.hotel,
+    description:
+        'Three guests, one king bed, lounge and balcony. RM 380 per night.',
+    price: 380,
+    stars: 5,
+    rating: 9.3,
+  ),
+  RoomType(
+    id: 6,
+    name: 'Royal Suite',
+    icon: Icons.apartment,
+    description: 'Four guests, two bedrooms, private pool. RM 470 per night.',
+    price: 470,
+    stars: 5,
+    rating: 9.6,
+    limitedOffer: true,
+  ),
+];
 
 /// Rooms inside the price range, sorted by [sortBy]. The first result
 /// starts open. Ties are broken by [RoomType.id] so the order is stable.
@@ -127,8 +126,9 @@ List<RoomType> buildRooms({
       SortOption.stars => b.stars.compareTo(a.stars),
       SortOption.lowestPrice => a.price.compareTo(b.price),
       SortOption.highestPrice => b.price.compareTo(a.price),
-      SortOption.limitedOffer =>
-        (b.limitedOffer ? 1 : 0).compareTo(a.limitedOffer ? 1 : 0),
+      SortOption.limitedOffer => (b.limitedOffer ? 1 : 0).compareTo(
+        a.limitedOffer ? 1 : 0,
+      ),
       SortOption.topRated => b.rating.compareTo(a.rating),
     };
     return result != 0 ? result : a.id.compareTo(b.id);

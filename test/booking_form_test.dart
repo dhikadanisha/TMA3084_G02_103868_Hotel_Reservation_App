@@ -21,10 +21,8 @@ Future<void> pickDate(WidgetTester tester, Key key) async {
 }
 
 // Finds a message inside the error pop-up only.
-Finder inPopup(String message) => find.descendant(
-      of: find.byType(AlertDialog),
-      matching: find.text(message),
-    );
+Finder inPopup(String message) =>
+    find.descendant(of: find.byType(AlertDialog), matching: find.text(message));
 
 Future<void> fillValidForm(WidgetTester tester) async {
   await tester.enterText(field('Location'), 'Kuching');
@@ -39,8 +37,9 @@ Future<void> fillValidForm(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('AC1: empty form shows a pop-up listing every missing field',
-      (tester) async {
+  testWidgets('AC1: empty form shows a pop-up listing every missing field', (
+    tester,
+  ) async {
     await pumpForm(tester);
 
     await tester.tap(find.text('Search'));
@@ -72,8 +71,9 @@ void main() {
     }
   });
 
-  testWidgets('AC2: phone number with fewer than 10 digits is rejected',
-      (tester) async {
+  testWidgets('AC2: phone number with fewer than 10 digits is rejected', (
+    tester,
+  ) async {
     await pumpForm(tester);
 
     await tester.enterText(field('Phone number'), '12345');
@@ -83,8 +83,9 @@ void main() {
     expect(inPopup('Use 10 or 11 digits, numbers only'), findsOneWidget);
   });
 
-  testWidgets('AC3: name shorter than 3 characters is rejected',
-      (tester) async {
+  testWidgets('AC3: name shorter than 3 characters is rejected', (
+    tester,
+  ) async {
     await pumpForm(tester);
 
     await tester.enterText(field('Name'), 'Al');
@@ -94,8 +95,9 @@ void main() {
     expect(inPopup('Name must have at least 3 characters'), findsOneWidget);
   });
 
-  testWidgets('AC4: valid booking opens the Choose Your Room screen',
-      (tester) async {
+  testWidgets('AC4: valid booking opens the Choose Your Room screen', (
+    tester,
+  ) async {
     await pumpForm(tester);
 
     await fillValidForm(tester);
@@ -107,8 +109,9 @@ void main() {
     expect(find.text('Booking saved for Ali Hassan'), findsOneWidget);
   });
 
-  testWidgets('AC5: fixing the name removes it from the pop-up',
-      (tester) async {
+  testWidgets('AC5: fixing the name removes it from the pop-up', (
+    tester,
+  ) async {
     await pumpForm(tester);
 
     await tester.tap(find.text('Search'));
@@ -126,8 +129,9 @@ void main() {
     expect(inPopup('Please enter your phone number'), findsOneWidget);
   });
 
-  testWidgets('AC6: choosing only a check-in date still asks for check-out',
-      (tester) async {
+  testWidgets('AC6: choosing only a check-in date still asks for check-out', (
+    tester,
+  ) async {
     await pumpForm(tester);
 
     await pickDate(tester, const Key('checkInButton'));
@@ -138,8 +142,9 @@ void main() {
     expect(inPopup('Choose a check-out date'), findsOneWidget);
   });
 
-  testWidgets('AC7: the guests sheet updates rooms, adults and children',
-      (tester) async {
+  testWidgets('AC7: the guests sheet updates rooms, adults and children', (
+    tester,
+  ) async {
     await pumpForm(tester);
     expect(find.text('1 room, 2 adults, 0 children'), findsOneWidget);
 
@@ -169,15 +174,15 @@ void main() {
     expect(inPopup('Age must be above 18'), findsOneWidget);
   });
 
-  testWidgets('AC10: an email that is not Gmail shows the format message',
-      (tester) async {
+  testWidgets('AC10: an email that is not Gmail shows the format message', (
+    tester,
+  ) async {
     await pumpForm(tester);
 
     await tester.enterText(field('Email'), 'ali@mail.com');
     await tester.tap(find.text('Search'));
     await tester.pumpAndSettle();
 
-    expect(inPopup('Please enter the correct format of gmail'),
-        findsOneWidget);
+    expect(inPopup('Please enter the correct format of gmail'), findsOneWidget);
   });
 }

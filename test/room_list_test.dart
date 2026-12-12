@@ -33,11 +33,16 @@ List<ExpansionPanel> panels(WidgetTester tester) {
       .children;
 }
 
-List<String> names(SortOption sortBy,
-    {int minPrice = kMinRoomPrice, int maxPrice = kMaxRoomPrice}) {
-  return buildRooms(minPrice: minPrice, maxPrice: maxPrice, sortBy: sortBy)
-      .map((r) => r.name)
-      .toList();
+List<String> names(
+  SortOption sortBy, {
+  int minPrice = kMinRoomPrice,
+  int maxPrice = kMaxRoomPrice,
+}) {
+  return buildRooms(
+    minPrice: minPrice,
+    maxPrice: maxPrice,
+    sortBy: sortBy,
+  ).map((r) => r.name).toList();
 }
 
 void main() {
@@ -51,12 +56,19 @@ void main() {
       expect(find.text('1 room, 2 adults, 0 children'), findsOneWidget);
     });
 
-    testWidgets('the first result starts open and the others closed',
-        (tester) async {
+    testWidgets('the first result starts open and the others closed', (
+      tester,
+    ) async {
       await pumpRooms(tester);
 
-      expect(panels(tester).map((p) => p.isExpanded),
-          [true, false, false, false, false, false]);
+      expect(panels(tester).map((p) => p.isExpanded), [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+      ]);
     });
 
     testWidgets('tapping a collapsed header opens that panel', (tester) async {
@@ -65,8 +77,14 @@ void main() {
       await tester.tap(find.text('Double Room'));
       await tester.pumpAndSettle();
 
-      expect(panels(tester).map((p) => p.isExpanded),
-          [true, true, false, false, false, false]);
+      expect(panels(tester).map((p) => p.isExpanded), [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+      ]);
     });
 
     testWidgets('tapping an open header closes it', (tester) async {
@@ -78,8 +96,7 @@ void main() {
       expect(panels(tester).first.isExpanded, isFalse);
     });
 
-    testWidgets('only rooms inside the price range are listed',
-        (tester) async {
+    testWidgets('only rooms inside the price range are listed', (tester) async {
       await pumpRooms(tester, minPrice: 200, maxPrice: 300);
 
       expect(panels(tester).length, 2);
@@ -88,8 +105,9 @@ void main() {
       expect(find.text('Single Room'), findsNothing);
     });
 
-    testWidgets('Reserve asks to confirm, then shows a message',
-        (tester) async {
+    testWidgets('Reserve asks to confirm, then shows a message', (
+      tester,
+    ) async {
       await pumpRooms(tester);
 
       await tester.tap(find.byKey(const Key('reserve_1')));
@@ -102,8 +120,7 @@ void main() {
       expect(find.text('Single Room reserved'), findsOneWidget);
     });
 
-    testWidgets('cancelling the confirmation reserves nothing',
-        (tester) async {
+    testWidgets('cancelling the confirmation reserves nothing', (tester) async {
       await pumpRooms(tester);
 
       await tester.tap(find.byKey(const Key('reserve_1')));
@@ -132,8 +149,14 @@ void main() {
       await tester.tap(find.byKey(const Key('sort_highestPrice')));
       await tester.pumpAndSettle();
 
-      expect(panels(tester).map((p) => p.isExpanded),
-          [true, false, false, false, false, false]);
+      expect(panels(tester).map((p) => p.isExpanded), [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+      ]);
     });
 
     testWidgets('sorting keeps the price filter', (tester) async {
@@ -188,7 +211,10 @@ void main() {
     });
 
     test('limited time offer puts the offers first', () {
-      expect(names(SortOption.limitedOffer).take(2), ['King Room', 'Royal Suite']);
+      expect(names(SortOption.limitedOffer).take(2), [
+        'King Room',
+        'Royal Suite',
+      ]);
     });
 
     test('top rated sorts by guest rating', () {

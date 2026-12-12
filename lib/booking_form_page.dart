@@ -5,6 +5,10 @@ import 'room_list_page.dart';
 import 'room_type.dart';
 import 'validators.dart';
 
+import 'reservation_service.dart';
+
+import 'ai_screen.dart';
+
 class BookingFormPage extends StatefulWidget {
   const BookingFormPage({super.key});
 
@@ -113,12 +117,27 @@ class _BookingFormPageState extends State<BookingFormPage> {
                     style: Theme.of(ctx).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 8),
-                  _counterRow('Rooms', _rooms, 1, 5,
-                      (v) => update(() => _rooms = v)),
-                  _counterRow('Adults', _adults, 1, 10,
-                      (v) => update(() => _adults = v)),
-                  _counterRow('Children', _children, 0, 6,
-                      (v) => update(() => _children = v)),
+                  _counterRow(
+                    'Rooms',
+                    _rooms,
+                    1,
+                    5,
+                    (v) => update(() => _rooms = v),
+                  ),
+                  _counterRow(
+                    'Adults',
+                    _adults,
+                    1,
+                    10,
+                    (v) => update(() => _adults = v),
+                  ),
+                  _counterRow(
+                    'Children',
+                    _children,
+                    0,
+                    6,
+                    (v) => update(() => _children = v),
+                  ),
                   const SizedBox(height: 12),
                   FilledButton(
                     onPressed: () => Navigator.pop(sheetContext),
@@ -197,7 +216,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
     );
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     // Same order as the screen, top to bottom.
     final errors = <String?>[
       validateLocation(_locationController.text),
@@ -216,9 +235,27 @@ class _BookingFormPageState extends State<BookingFormPage> {
     }
 
     final guest = _nameController.text.trim();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Booking saved for $guest')),
-    );
+    var message = 'Booking saved for $guest';
+    try {
+      await ReservationService.save(
+        location: _locationController.text.trim(),
+        checkIn: _checkIn!,
+        checkOut: _checkOut!,
+        guestName: guest,
+        phone: _phoneController.text.trim(),
+        age: int.parse(_ageController.text.trim()),
+        email: _emailController.text.trim(),
+        rooms: _rooms,
+        adults: _adults,
+        children: _children,
+      );
+    } catch (_) {
+      message = 'Could not save the booking to the cloud';
+    }
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
     Navigator.push(
       context,
       MaterialPageRoute<void>(
@@ -253,10 +290,10 @@ class _BookingFormPageState extends State<BookingFormPage> {
   }
 
   ButtonStyle get _pillStyle => OutlinedButton.styleFrom(
-        shape: const StadiumBorder(),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        alignment: Alignment.centerLeft,
-      );
+    shape: const StadiumBorder(),
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+    alignment: Alignment.centerLeft,
+  );
 
   Widget _dateButton({
     required Key key,
@@ -292,7 +329,21 @@ class _BookingFormPageState extends State<BookingFormPage> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Book your stay')),
+      appBar: AppBar(
+        title: const Text('Book your stay'),
+        actions: [
+          IconButton(
+            tooltip: 'Ask Gemini',
+            icon: const Icon(Icons.auto_awesome),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute<void>(builder: (_) => AiScreen()),
+              );
+            },
+          ),
+        ],
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Form(

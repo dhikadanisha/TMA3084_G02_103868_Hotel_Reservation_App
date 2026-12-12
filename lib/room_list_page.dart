@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'room_type.dart';
 
+import 'map_screen.dart';
+
 class RoomListPage extends StatefulWidget {
   const RoomListPage({
     super.key,
@@ -33,10 +35,10 @@ class _RoomListPageState extends State<RoomListPage> {
   late List<RoomType> _rooms;
 
   List<RoomType> _buildRooms() => buildRooms(
-        minPrice: widget.minPrice,
-        maxPrice: widget.maxPrice,
-        sortBy: _sortBy,
-      );
+    minPrice: widget.minPrice,
+    maxPrice: widget.maxPrice,
+    sortBy: _sortBy,
+  );
 
   @override
   void initState() {
@@ -76,9 +78,8 @@ class _RoomListPageState extends State<RoomListPage> {
       },
     );
     if (!mounted || confirmed != true) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${room.name} reserved')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('${room.name} reserved')));
   }
 
   Widget _sortCell(SortOption option) {
@@ -112,7 +113,9 @@ class _RoomListPageState extends State<RoomListPage> {
       border: TableBorder.all(color: Theme.of(context).colorScheme.outline),
       children: [
         for (var i = 0; i < options.length; i += 2)
-          TableRow(children: [_sortCell(options[i]), _sortCell(options[i + 1])]),
+          TableRow(
+            children: [_sortCell(options[i]), _sortCell(options[i + 1])],
+          ),
       ],
     );
   }
@@ -121,7 +124,21 @@ class _RoomListPageState extends State<RoomListPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Choose Your Room')),
+      appBar: AppBar(
+        title: const Text('Choose Your Room'),
+        actions: [
+          IconButton(
+            tooltip: 'View Map',
+            icon: const Icon(Icons.map),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const HotelMapScreen()),
+              );
+            },
+          ),
+        ],
+      ),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,11 +151,13 @@ class _RoomListPageState extends State<RoomListPage> {
                   Text(widget.location, style: theme.textTheme.titleLarge),
                   const SizedBox(height: 4),
                   Text('${widget.checkIn} - ${widget.checkOut}'),
-                  Text(guestSummary(
-                    widget.roomCount,
-                    widget.adultCount,
-                    widget.childCount,
-                  )),
+                  Text(
+                    guestSummary(
+                      widget.roomCount,
+                      widget.adultCount,
+                      widget.childCount,
+                    ),
+                  ),
                   Text('Price: RM${widget.minPrice} - RM${widget.maxPrice}'),
                   const SizedBox(height: 16),
                   Text('Sort by:', style: theme.textTheme.titleMedium),

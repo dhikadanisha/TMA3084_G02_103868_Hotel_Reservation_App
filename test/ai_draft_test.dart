@@ -82,77 +82,84 @@ Future<void> tapSearch(WidgetTester tester) async {
 }
 
 /// Finds [message] inside the open error pop-up only.
-Finder inPopup(String message) => find.descendant(
-      of: find.byType(AlertDialog),
-      matching: find.text(message),
-    );
+Finder inPopup(String message) =>
+    find.descendant(of: find.byType(AlertDialog), matching: find.text(message));
 
 void main() {
   testWidgets(
-      'AC1: tapping Search with every field empty shows a pop-up listing all errors',
-      (tester) async {
-    await pumpForm(tester);
+    'AC1: tapping Search with every field empty shows a pop-up listing all errors',
+    (tester) async {
+      await pumpForm(tester);
 
-    await tapSearch(tester);
+      await tapSearch(tester);
 
-    expect(find.text(kPopupTitle), findsOneWidget);
-    for (final message in kEmptyFormMessages) {
-      expect(inPopup(message), findsOneWidget,
-          reason: 'pop-up should list "$message"');
-    }
-  });
-
-  testWidgets(
-      'AC2: phone with fewer than 10 digits shows "Use 10 or 11 digits, numbers only"',
-      (tester) async {
-    await pumpForm(tester);
-    await fillForm(tester, phone: '12345');
-
-    await tapSearch(tester);
-
-    expect(inPopup(kPhoneMsg), findsOneWidget);
-    expect(find.text(kNextScreenTitle), findsNothing);
-  });
+      expect(find.text(kPopupTitle), findsOneWidget);
+      for (final message in kEmptyFormMessages) {
+        expect(
+          inPopup(message),
+          findsOneWidget,
+          reason: 'pop-up should list "$message"',
+        );
+      }
+    },
+  );
 
   testWidgets(
-      'AC3: name with fewer than 3 characters shows "Name must have at least 3 characters"',
-      (tester) async {
-    await pumpForm(tester);
-    await fillForm(tester, name: 'Al');
+    'AC2: phone with fewer than 10 digits shows "Use 10 or 11 digits, numbers only"',
+    (tester) async {
+      await pumpForm(tester);
+      await fillForm(tester, phone: '12345');
 
-    await tapSearch(tester);
+      await tapSearch(tester);
 
-    expect(inPopup(kNameShortMsg), findsOneWidget);
-    expect(find.text(kNextScreenTitle), findsNothing);
-  });
-
-  testWidgets('AC4: all details valid and policy accepted opens Choose Your Room',
-      (tester) async {
-    await pumpForm(tester);
-    await fillForm(tester);
-
-    await tapSearch(tester);
-
-    expect(find.text(kNextScreenTitle), findsOneWidget);
-    expect(find.text(kPopupTitle), findsNothing);
-  });
+      expect(inPopup(kPhoneMsg), findsOneWidget);
+      expect(find.text(kNextScreenTitle), findsNothing);
+    },
+  );
 
   testWidgets(
-      'AC5: after closing the pop-up and entering a valid name, "Please enter your name" disappears',
-      (tester) async {
-    await pumpForm(tester);
-    await fillForm(tester, name: null); // everything valid except name
+    'AC3: name with fewer than 3 characters shows "Name must have at least 3 characters"',
+    (tester) async {
+      await pumpForm(tester);
+      await fillForm(tester, name: 'Al');
 
-    await tapSearch(tester);
-    expect(inPopup(kNameMissingMsg), findsOneWidget);
+      await tapSearch(tester);
 
-    await tester.tap(find.text(kDialogCloseLabel));
-    await tester.pumpAndSettle();
+      expect(inPopup(kNameShortMsg), findsOneWidget);
+      expect(find.text(kNextScreenTitle), findsNothing);
+    },
+  );
 
-    await tester.enterText(find.byKey(kName), 'Alice');
-    await tapSearch(tester);
+  testWidgets(
+    'AC4: all details valid and policy accepted opens Choose Your Room',
+    (tester) async {
+      await pumpForm(tester);
+      await fillForm(tester);
 
-    expect(find.text(kNameMissingMsg), findsNothing);
-    expect(find.text(kPopupTitle), findsNothing);
-  });
+      await tapSearch(tester);
+
+      expect(find.text(kNextScreenTitle), findsOneWidget);
+      expect(find.text(kPopupTitle), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'AC5: after closing the pop-up and entering a valid name, "Please enter your name" disappears',
+    (tester) async {
+      await pumpForm(tester);
+      await fillForm(tester, name: null); // everything valid except name
+
+      await tapSearch(tester);
+      expect(inPopup(kNameMissingMsg), findsOneWidget);
+
+      await tester.tap(find.text(kDialogCloseLabel));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(kName), 'Alice');
+      await tapSearch(tester);
+
+      expect(find.text(kNameMissingMsg), findsNothing);
+      expect(find.text(kPopupTitle), findsNothing);
+    },
+  );
 }

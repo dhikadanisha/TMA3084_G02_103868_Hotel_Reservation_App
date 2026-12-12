@@ -92,10 +92,14 @@ void main() {
     });
 
     test('rejects the same day or an earlier day', () {
-      expect(validateCheckOut(checkIn, DateTime(2026, 11, 27)),
-          'Check-out must be after check-in');
-      expect(validateCheckOut(checkIn, DateTime(2026, 11, 26)),
-          'Check-out must be after check-in');
+      expect(
+        validateCheckOut(checkIn, DateTime(2026, 11, 27)),
+        'Check-out must be after check-in',
+      );
+      expect(
+        validateCheckOut(checkIn, DateTime(2026, 11, 26)),
+        'Check-out must be after check-in',
+      );
     });
 
     test('accepts a day after check-in', () {
